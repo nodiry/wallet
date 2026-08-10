@@ -8,7 +8,6 @@ import { Otp, OTP_PURPOSE } from "../models/Otp.ts";
 import { Transfer } from "../models/Transfer.ts";
 import type { UserDoc } from "../models/User.ts";
 import { ApiError } from "../utils/ApiError.ts";
-import { env } from "../config/env.ts";
 import {
   REFRESH_COOKIE,
   clearAuthCookies,
@@ -76,23 +75,26 @@ export async function register(req: Request, res: Response): Promise<void> {
 
   await startSession(res, req, user);
 
-  // Fire-and-forget: a slow mail provider must not slow down signup.
+  /*
+    Exactly one email at signup: the code.
+
+    The "your wallet is ready" note is deliberately held back until the address
+    is confirmed — sending two mails seconds apart is what makes the second one
+    look like bulk mail, and mailing an address nobody has proven they own is
+    the fastest way to damage sender reputation. It goes out from
+    confirmEmailVerification instead.
+
+    Fire-and-forget so a slow mail provider can't slow down signup.
+  */
   void (async () => {
     try {
-      if (wallet) {
-        await sendWelcomeEmail({
-          to: user.email,
-          username: user.username,
-          address: wallet.address,
-        });
-      }
       const { code } = await issueOtp({
         userId: user._id,
         purpose: OTP_PURPOSE.VERIFY_EMAIL,
       });
       await sendVerifyEmail({ to: user.email, username: user.username, code });
     } catch (err) {
-      console.error("[register] post-signup email failed", err);
+      console.error("[register] verification email failed", err);
     }
   })();
 
@@ -101,6 +103,8 @@ export async function register(req: Request, res: Response): Promise<void> {
     wallet: wallet
       ? { address: wallet.address, network: wallet.network }
       : null,
+    // The client routes to the code screen on this rather than guessing.
+    nextStep: "verify_email",
   });
 }
 
@@ -125,13 +129,17 @@ export async function login(req: Request, res: Response): Promise<void> {
     );
   }
 
-  if (env.REQUIRE_EMAIL_VERIFICATION && !user.emailVerifiedAt) {
-    throw ApiError.forbidden(
-      "Verify your email before signing in",
-      "email_unverified",
-    );
-  }
+  /*
+    Unverified users are allowed to sign in on purpose.
 
+    Refusing the session here was a dead end: the only way to verify is to be
+    signed in, so anyone who closed the tab after registering could never get
+    back to the code screen and their account was permanently unusable.
+
+    Verification is enforced where it matters instead — `requireVerifiedEmail`
+    guards the wallet routes, so an unverified session can reach the code
+    screen and nothing else.
+  */
   await tryEnsureWallet(user._id);
   await startSession(res, req, user);
 
@@ -241,10 +249,31 @@ export async function confirmEmailVerification(
     code,
   });
 
+  const firstVerification = !user.emailVerifiedAt;
   user.emailVerifiedAt = new Date();
   await user.save();
 
-  res.json({ ok: true, user: user.toPublic() });
+  const wallet = await Wallet.findOne({ user: user._id });
+
+  /*
+    Now that the address is confirmed, welcome them and hand over the wallet
+    address. Guarded on `firstVerification` so re-verifying doesn't re-send it.
+  */
+  if (firstVerification && wallet) {
+    void sendWelcomeEmail({
+      to: user.email,
+      username: user.username,
+      address: wallet.address,
+    }).catch((err: unknown) => {
+      console.error("[verify-email] welcome email failed", err);
+    });
+  }
+
+  res.json({
+    ok: true,
+    user: user.toPublic(),
+    wallet: wallet ? { address: wallet.address, network: wallet.network } : null,
+  });
 }
 
 /* -------------------------------- password -------------------------------- */

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import * as wallet from "../controllers/wallet.controller.ts";
-import { requireAuth } from "../middleware/auth.ts";
+import { requireAuth, requireVerifiedEmail } from "../middleware/auth.ts";
 import { validate, validateQuery } from "../middleware/validate.ts";
 
 const router = Router();
@@ -9,6 +9,7 @@ const router = Router();
 router.get("/capabilities", wallet.getCapabilities);
 
 router.use(requireAuth);
+router.use(requireVerifiedEmail);
 
 router.get("/", wallet.getWallet);
 router.get("/balance", wallet.getBalance);

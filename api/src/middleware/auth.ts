@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { User, type UserDoc } from "../models/User.ts";
 import { ApiError } from "../utils/ApiError.ts";
 import { ACCESS_COOKIE, verifyAccessToken } from "../utils/tokens.ts";
+import { env } from "../config/env.ts";
 
 /**
  * Reads the access token from the httpOnly cookie only — no Authorization
@@ -29,6 +30,29 @@ export async function requireAuth(
   if (!user) return next(ApiError.unauthorized("Account no longer exists", "user_gone"));
 
   req.user = user;
+  next();
+}
+
+/**
+ * Blocks anything that touches money until the address is confirmed.
+ *
+ * This is where REQUIRE_EMAIL_VERIFICATION is enforced — not at login. Signing
+ * in has to keep working for unverified accounts, otherwise there is no way to
+ * reach the screen that verifies them.
+ */
+export function requireVerifiedEmail(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void {
+  if (!env.REQUIRE_EMAIL_VERIFICATION) return next();
+
+  const user = req.user;
+  if (user && !user.emailVerifiedAt) {
+    return next(
+      ApiError.forbidden("Confirm your email address first", "email_unverified"),
+    );
+  }
   next();
 }
 

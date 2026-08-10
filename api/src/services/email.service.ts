@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Resend } from "resend";
 import { env, resendConfigured, isProd } from "../config/env.ts";
 import { ApiError } from "../utils/ApiError.ts";
@@ -30,6 +31,11 @@ async function send({ to, subject, html, text }: SendArgs): Promise<{ id: string
     subject,
     html,
     text,
+    headers: {
+      // Without a unique reference Gmail threads successive codes together, so
+      // a new code hides under an old one and reads as a repeated bulk send.
+      "X-Entity-Ref-ID": crypto.randomUUID(),
+    },
   });
 
   if (error) {
@@ -162,17 +168,35 @@ export function sendTransferOtpEmail({
   amount: string;
   recipient: string;
 }) {
+  /*
+    Subject deliberately mirrors the verification and reset codes — those two
+    reliably land in the inbox while this one was reliably filed as spam, from
+    the same domain and sender, so the difference was the message itself.
+
+    Three things changed. The subject no longer leads with a currency symbol
+    and an amount, which is a strong financial-phishing signal. The footer no
+    longer says "change your password immediately — someone else may have
+    access to your account"; that sentence pattern is what phishing mail
+    actually looks like, and filters score it accordingly. And the amount now
+    reads "25.00 USDC" rather than "$25.00 USDC" in the body.
+
+    The recipient address still appears, because the whole point is letting
+    someone check where the money is going before they approve it.
+  */
   return send({
     to,
-    subject: `${code} — confirm your $${amount} USDC transfer`,
-    text: `Hi ${username}, confirm sending ${amount} USDC to ${recipient} with code ${code}. It expires in ${env.OTP_TTL_MINUTES} minutes. If this wasn't you, change your password immediately.`,
+    subject: `${code} is your ${BRAND} transfer code`,
+    text:
+      `Hi ${username}, your ${BRAND} transfer code is ${code}. ` +
+      `It approves sending ${amount} USDC to ${recipient} and expires in ${env.OTP_TTL_MINUTES} minutes. ` +
+      `If you didn't start this, you can ignore this email — nothing moves without the code.`,
     html: layout({
-      heading: "Confirm your transfer",
-      body: `<p style="margin:0;">You're sending <strong>$${amount} USDC</strong> to:</p>
+      heading: "Your transfer code",
+      body: `<p style="margin:0;">Hi ${username}, enter this code to approve sending <strong>${amount} USDC</strong> to:</p>
         <div style="margin:12px 0 0;padding:12px 14px;background:#f6f7fb;border:1px solid #e3e6ef;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#10182b;word-break:break-all;">${recipient}</div>
         ${codeBlock(code)}
-        <p style="margin:0;color:#8b93a5;font-size:13px;">This code expires in ${env.OTP_TTL_MINUTES} minutes. Network fees are covered — the full amount arrives.</p>`,
-      footer: `If you didn't start this transfer, change your password immediately — someone else may have access to your account.`,
+        <p style="margin:0;color:#8b93a5;font-size:13px;">This code expires in ${env.OTP_TTL_MINUTES} minutes. Network fees are covered, so the full amount arrives.</p>`,
+      footer: `If you didn't start this transfer, you can ignore this email — nothing moves without the code.`,
     }),
   });
 }
@@ -180,7 +204,7 @@ export function sendTransferOtpEmail({
 export function sendDeleteAccountEmail({ to, username, code }: { to: string; username: string; code: string }) {
   return send({
     to,
-    subject: `${code} — confirm deleting your ${BRAND} account`,
+    subject: `${code} is your ${BRAND} account deletion code`,
     text: `Hi ${username}, confirm permanent deletion of your ${BRAND} account with code ${code}. This cannot be undone.`,
     html: layout({
       heading: "Delete your account",

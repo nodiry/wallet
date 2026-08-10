@@ -38,7 +38,8 @@ export default function Register() {
 
     try {
       await register(form);
-      void navigate("/", { replace: true });
+      // Registration sends a code; confirming it is what opens the wallet.
+      void navigate("/verify-email", { replace: true });
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.details).length)
         setErrors(err.details);

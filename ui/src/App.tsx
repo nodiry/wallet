@@ -17,6 +17,7 @@ import ResetPassword from "@/pages/ResetPassword";
 import Dashboard from "@/pages/Dashboard";
 import Activity from "@/pages/Activity";
 import Settings from "@/pages/Settings";
+import VerifyEmail from "@/pages/VerifyEmail";
 import AppLayout from "@/components/AppLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -37,6 +38,19 @@ function RequireAuth() {
   if (loading) return <Splash />;
   // Remember where they were headed so sign-in can return them there.
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  return <Outlet />;
+}
+
+/**
+ * The wallet is only reachable once the email is confirmed. Registration lands
+ * on the code screen, and anyone who signs back in before finishing is returned
+ * to it rather than to a dashboard they can't use.
+ */
+function RequireVerified() {
+  const { user, loading } = useAuth();
+  if (loading) return <Splash />;
+  if (user && !user.emailVerified)
+    return <Navigate to="/verify-email" replace />;
   return <Outlet />;
 }
 
@@ -61,10 +75,15 @@ export default function App() {
             </Route>
 
             <Route element={<RequireAuth />}>
-              <Route element={<AppLayout />}>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/activity" element={<Activity />} />
-                <Route path="/settings" element={<Settings />} />
+              {/* Signed in but not yet confirmed — the only page they can reach. */}
+              <Route path="/verify-email" element={<VerifyEmail />} />
+
+              <Route element={<RequireVerified />}>
+                <Route element={<AppLayout />}>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/activity" element={<Activity />} />
+                  <Route path="/settings" element={<Settings />} />
+                </Route>
               </Route>
             </Route>
 

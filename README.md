@@ -56,6 +56,29 @@ user taps Send
   -> recipient has the full amount, nothing skimmed
 ```
 
+### The signup path
+
+```
+POST /api/auth/register
+  -> account + wallet created
+  -> ONE email: the 6-digit code
+  -> client routes to /verify-email
+
+POST /api/auth/verify-email/confirm
+  -> email marked confirmed
+  -> "your wallet is ready" email goes out now
+  -> client routes to the wallet
+```
+
+The welcome mail is held until the address is confirmed on purpose: two mails
+seconds apart makes the second look like bulk, and mailing an address nobody
+has proven they own is the quickest way to hurt sender reputation.
+
+Signing in with an unconfirmed address is allowed — refusing it was a dead end,
+since verifying requires a session. `requireVerifiedEmail` guards the wallet
+routes instead, so an unconfirmed session reaches the code screen and nothing
+else.
+
 ### The auth story
 
 Access and refresh tokens are both **httpOnly cookies**. Nothing touches
