@@ -10,6 +10,10 @@ any device.
 
 ---
 
+![Wallet Screenshot](./wallet.png)
+
+![Settings page](./setting.png)
+
 ## How the wallet works
 
 This is the part worth understanding before changing anything.
