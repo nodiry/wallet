@@ -86,7 +86,7 @@ export default function Landing({ auth }: { auth?: "signin" | "signup" }) {
   const close = () => void navigate("/", { replace: true });
 
   return (
-    <div className="flex min-h-dvh flex-col bg-paper">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-paper">
       <TopBar>
         <button
           onClick={() => void navigate("/login")}
@@ -96,7 +96,7 @@ export default function Landing({ auth }: { auth?: "signin" | "signup" }) {
         </button>
       </TopBar>
 
-      <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-14 px-4 py-14 sm:px-6 md:grid-cols-2 md:py-20">
+      <main className="mx-auto grid w-full grid-cols-1 [&>*]:min-w-0 max-w-5xl flex-1 items-center gap-14 px-4 py-14 sm:px-6 md:grid-cols-2 md:py-20">
         <div className="animate-[fade-in_500ms_ease-out]">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-wash px-3 py-1 text-[12.5px] font-medium text-indigo">
             <Zap className="h-3.5 w-3.5" />
