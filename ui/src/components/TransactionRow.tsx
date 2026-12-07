@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { ArrowUpRight, ArrowDownLeft, Clock, ExternalLink } from "lucide-react";
 import { shortAddress, formatUsd, formatRelativeTime, cn } from "@/lib/utils";
 import type { Transaction } from "@/types/api";
@@ -7,6 +8,7 @@ import type { Transaction } from "@/types/api";
  * colour — so the column can be scanned without reading a single label.
  */
 export function TransactionRow({ tx }: { tx: Transaction }) {
+  const t = useT();
   const isIn = tx.direction === "in";
   const pending = tx.status === "pending";
   const counterparty = isIn ? tx.from : tx.to;
@@ -31,14 +33,14 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="text-[14.5px] font-medium text-ink">
-            {pending ? "Sending" : isIn ? "Received" : "Sent"}
+            {pending ? t("Sending") : isIn ? t("Received") : t("Sent")}
           </span>
           <span className="truncate font-mono text-[12.5px] text-ink-faint">
             {isIn ? "from" : "to"} {shortAddress(counterparty, 6, 4)}
           </span>
         </div>
         <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-ink-faint">
-          <span>{pending ? "Waiting for the network" : formatRelativeTime(tx.timestamp)}</span>
+          <span>{pending ? t("Waiting for the network") : formatRelativeTime(tx.timestamp)}</span>
           {tx.explorerUrl && (
             <a
               href={tx.explorerUrl}
@@ -47,7 +49,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
               className="inline-flex items-center gap-0.5 transition-colors hover:text-indigo"
             >
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              <span className="sr-only">View on Basescan</span>
+              <span className="sr-only">{t("View on Basescan")}</span>
             </a>
           )}
         </div>

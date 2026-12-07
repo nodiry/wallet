@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
@@ -8,6 +9,7 @@ import { OtpField } from "@/components/ui/otp-input";
 import { authApi, ApiError, type ErrorDetails } from "@/lib/api";
 
 export default function ResetPassword() {
+  const t = useT();
   const navigate = useNavigate();
   const location = useLocation();
   const passedEmail = (location.state as { email?: string } | null)?.email ?? "";
@@ -25,11 +27,11 @@ export default function ResetPassword() {
 
     try {
       await authApi.resetPassword({ email, code, password });
-      toast.success("Password updated. Sign in with your new password.");
+      toast.success(t("Password updated. Sign in with your new password."));
       void navigate("/login", { replace: true });
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.details).length) setErrors(err.details);
-      else setErrors({ _: err instanceof Error ? err.message : "Something went wrong" });
+      else setErrors({ _: err instanceof Error ? err.message : t("Something went wrong") });
       setCode("");
     } finally {
       setSubmitting(false);
@@ -38,16 +40,16 @@ export default function ResetPassword() {
 
   return (
     <AuthShell
-      title="Set a new password"
-      subtitle="Enter the code from your email and choose a new password."
+      title={t("Set a new password")}
+      subtitle={t("Enter the code from your email and choose a new password.")}
       footer={
         <Link to="/forgot-password" className="font-medium text-indigo hover:underline">
-          Send a new code
+          {t("Send a new code")}
         </Link>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <Field label="Email" error={errors.email}>
+        <Field label={t("Email")} error={errors.email}>
           {({ id, invalid, ...aria }) => (
             <Input
               id={id}
@@ -63,7 +65,7 @@ export default function ResetPassword() {
         </Field>
 
         <div className="space-y-1.5">
-          <span className="block text-[13px] font-medium text-ink-soft">Reset code</span>
+          <span className="block text-[13px] font-medium text-ink-soft">{t("Reset code")}</span>
           <OtpField value={code} onChange={setCode} autoFocus={Boolean(email)} />
           {errors.code && (
             <p role="alert" className="text-[12.5px] text-debit">
@@ -72,7 +74,7 @@ export default function ResetPassword() {
           )}
         </div>
 
-        <Field label="New password" error={errors.password} hint="At least 8 characters.">
+        <Field label={t("New password")} error={errors.password} hint={t("At least 8 characters.")}>
           {({ id, invalid, ...aria }) => (
             <Input
               id={id}
@@ -100,7 +102,7 @@ export default function ResetPassword() {
           loading={submitting}
           disabled={code.length !== 6 || !password || !email}
         >
-          {submitting ? "Updating" : "Update password"}
+          {submitting ? t("Updating") : t("Update password")}
         </Button>
       </form>
     </AuthShell>

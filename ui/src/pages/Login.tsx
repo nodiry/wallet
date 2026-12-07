@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import AuthShell from "@/components/AuthShell";
@@ -7,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { ApiError, type ErrorDetails } from "@/lib/api";
 
 export default function Login() {
+  const t = useT();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -34,7 +36,7 @@ export default function Login() {
       void navigate(from ?? "/", { replace: true });
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.details).length) setErrors(err.details);
-      else setErrors({ _: err instanceof Error ? err.message : "Something went wrong" });
+      else setErrors({ _: err instanceof Error ? err.message : t("Something went wrong") });
     } finally {
       setSubmitting(false);
     }
@@ -42,19 +44,20 @@ export default function Login() {
 
   return (
     <AuthShell
-      title="Sign in"
-      subtitle="Your wallet follows your account — any device, any browser."
+      intro
+      title={t("Sign in")}
+      subtitle={t("Your wallet follows your account, any device, any browser.")}
       footer={
         <>
-          New here?{" "}
+          {t("New here?")}{" "}
           <Link to="/register" className="font-medium text-indigo hover:underline">
-            Create an account
+            {t("Create an account")}
           </Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <Field label="Email or username" error={errors.identifier}>
+        <Field label={t("Email or username")} error={errors.identifier}>
           {({ id, invalid, ...aria }) => (
             <Input
               id={id}
@@ -69,7 +72,7 @@ export default function Login() {
           )}
         </Field>
 
-        <Field label="Password" error={errors.password}>
+        <Field label={t("Password")} error={errors.password}>
           {({ id, invalid, ...aria }) => (
             <Input
               id={id}
@@ -91,7 +94,7 @@ export default function Login() {
         )}
 
         <Button type="submit" size="lg" className="w-full" loading={submitting}>
-          {submitting ? "Signing in" : "Sign in"}
+          {submitting ? t("Signing in") : t("Sign in")}
         </Button>
 
         <div className="text-center">
@@ -99,7 +102,7 @@ export default function Login() {
             to="/forgot-password"
             className="text-[13px] text-ink-soft transition-colors hover:text-indigo"
           >
-            Forgot your password?
+            {t("Forgot your password?")}
           </Link>
         </div>
       </form>

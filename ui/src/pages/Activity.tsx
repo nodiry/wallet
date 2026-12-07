@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Rule } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import type { TransactionsResponse } from "@/types/api";
 const EMPTY: TransactionsResponse = { transactions: [], address: "", indexerError: null };
 
 export default function Activity() {
+  const t = useT();
   const [data, setData] = useState<TransactionsResponse>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -21,7 +23,7 @@ export default function Activity() {
       setData(await walletApi.transactions(100));
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("Something went wrong"));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -44,16 +46,16 @@ export default function Activity() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink">
-              Activity
+              {t("Activity")}
             </h1>
             <p className="mt-1 text-[13.5px] text-ink-soft">
-              Every USDC transfer in and out of your wallet.
+              {t("Every USDC transfer in and out of your wallet.")}
             </p>
           </div>
           <button
             onClick={() => void load({ quiet: true })}
             className="mt-1 rounded-md p-1 text-ink-faint transition-colors hover:text-indigo"
-            aria-label="Refresh activity"
+            aria-label={t("Refresh activity")}
           >
             <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
           </button>
@@ -82,11 +84,10 @@ export default function Activity() {
           rather than silently showing a short list. */}
       {data.indexerError && !loading && (
         <div className="rounded-[10px] border border-line bg-card px-3.5 py-3 text-[13px] text-ink-soft">
-          Confirmed history is unavailable right now
           {data.indexerError.includes("BASESCAN_API_KEY")
-            ? " — the explorer key isn't set."
-            : "."}{" "}
-          Transfers you make in this app still appear below.
+            ? t("Confirmed history is unavailable right now, the explorer key isn't set.")
+            : t("Confirmed history is unavailable right now.")}{" "}
+          {t("Transfers you make in this app still appear below.")}
         </div>
       )}
 
@@ -98,10 +99,9 @@ export default function Activity() {
         </div>
       ) : data.transactions.length === 0 ? (
         <div className="py-16 text-center">
-          <p className="text-[15px] font-medium text-ink">Nothing here yet</p>
+          <p className="text-[15px] font-medium text-ink">{t("Nothing here yet")}</p>
           <p className="mx-auto mt-1.5 max-w-[36ch] text-[13.5px] leading-relaxed text-ink-soft">
-            Once you send or receive USDC, every transfer will be listed here with a link to
-            Basescan.
+            {t("Once you send or receive USDC, every transfer will be listed here with a link to Basescan.")}
           </p>
         </div>
       ) : (

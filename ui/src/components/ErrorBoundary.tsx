@@ -1,6 +1,6 @@
+import { tr } from "@/i18n";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Brand } from "@/components/Brand";
 
 interface Props {
   children: ReactNode;
@@ -36,15 +36,14 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-paper px-6 text-center">
-        <Brand size="lg" />
+        <img src="/favicon.png" alt="" className="h-14 w-14" />
 
         <div className="max-w-[42ch] space-y-2">
           <h1 className="font-display text-[22px] font-semibold text-ink">
-            This page hit an error
+            {tr("This page hit an error")}
           </h1>
           <p className="text-[14px] leading-relaxed text-ink-soft">
-            Your money is safe — this is a display problem, not a transaction one. Reloading
-            usually clears it.
+            {tr("Your money is safe, this is a display problem, not a transaction one. Reloading usually clears it.")}
           </p>
         </div>
 
@@ -54,9 +53,9 @@ export class ErrorBoundary extends Component<Props, State> {
         </pre>
 
         <div className="flex gap-2">
-          <Button onClick={() => window.location.reload()}>Reload the page</Button>
+          <Button onClick={() => window.location.reload()}>{tr("Reload the page")}</Button>
           <Button variant="secondary" onClick={() => (window.location.href = "/")}>
-            Back to wallet
+            {tr("Back to wallet")}
           </Button>
         </div>
       </div>

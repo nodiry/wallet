@@ -1,7 +1,8 @@
+import { useT } from "@/i18n";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { LogOut, Settings as SettingsIcon, Wallet, ListOrdered } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { Brand } from "@/components/Brand";
+import { Cooked, TopBar } from "@/components/Brand";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -11,6 +12,7 @@ const NAV = [
 ] as const;
 
 export default function AppLayout() {
+  const t = useT();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -21,11 +23,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4 sm:px-6">
-          <Brand size="sm" />
-
-          <div className="flex items-center gap-1">
+      <TopBar>
             <nav className="flex items-center gap-1">
               {NAV.map(({ to, label, icon: Icon, end }) => (
                 <NavLink
@@ -42,7 +40,7 @@ export default function AppLayout() {
                   }
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">{label}</span>
+                  <span className="hidden sm:inline">{t(label)}</span>
                 </NavLink>
               ))}
             </nav>
@@ -52,15 +50,17 @@ export default function AppLayout() {
               className="ml-1 flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[13.5px] font-medium text-ink-soft transition-colors hover:bg-indigo-wash/60 hover:text-ink"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">Sign out {user?.username}</span>
+              <span className="sr-only">{t("Sign out")} {user?.username}</span>
             </button>
-          </div>
-        </div>
-      </header>
+      </TopBar>
 
       <main className="mx-auto max-w-2xl px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
         <Outlet />
       </main>
+
+      <footer className="px-4 pb-8">
+        <Cooked />
+      </footer>
     </div>
   );
 }

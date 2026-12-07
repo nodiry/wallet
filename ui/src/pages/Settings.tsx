@@ -1,3 +1,4 @@
+import { tr, useT } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -17,7 +18,7 @@ import { useAuth } from "@/context/AuthContext";
 import { authApi, ApiError, type ErrorDetails } from "@/lib/api";
 
 function message(err: unknown): string {
-  return err instanceof Error ? err.message : "Something went wrong";
+  return err instanceof Error ? err.message : tr("Something went wrong");
 }
 
 function details(err: unknown): ErrorDetails {
@@ -26,6 +27,7 @@ function details(err: unknown): ErrorDetails {
 }
 
 function VerifyEmailCard() {
+  const t = useT();
   const { user, refresh } = useAuth();
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -38,7 +40,7 @@ function VerifyEmailCard() {
         <CardContent className="flex items-center gap-3 pt-5">
           <BadgeCheck className="h-5 w-5 shrink-0 text-credit" aria-hidden="true" />
           <div>
-            <p className="text-[14.5px] font-medium text-ink">Email verified</p>
+            <p className="text-[14.5px] font-medium text-ink">{t("Email verified")}</p>
             <p className="text-[13px] text-ink-soft">{user.email}</p>
           </div>
         </CardContent>
@@ -52,7 +54,7 @@ function VerifyEmailCard() {
     try {
       await authApi.requestEmailVerification();
       setSent(true);
-      toast.success("Code sent. Check your inbox.");
+      toast.success(t("Code sent. Check your inbox."));
     } catch (err) {
       setError(message(err));
     } finally {
@@ -66,7 +68,7 @@ function VerifyEmailCard() {
     try {
       await authApi.confirmEmailVerification(value ?? code);
       await refresh();
-      toast.success("Email verified.");
+      toast.success(t("Email verified."));
     } catch (err) {
       setError(message(err));
       setCode("");
@@ -81,7 +83,7 @@ function VerifyEmailCard() {
         <div className="flex items-start gap-3">
           <MailWarning className="mt-0.5 h-5 w-5 shrink-0 text-saffron" aria-hidden="true" />
           <div>
-            <CardTitle className="text-[16px]">Verify your email</CardTitle>
+            <CardTitle className="text-[16px]">{t("Verify your email")}</CardTitle>
             <CardDescription>
               Confirming {user?.email} keeps password resets and transfer codes reaching you.
             </CardDescription>
@@ -99,10 +101,10 @@ function VerifyEmailCard() {
             )}
             <div className="flex gap-2">
               <Button onClick={() => void confirm()} loading={busy} disabled={code.length !== 6}>
-                Verify
+                {t("Verify")}
               </Button>
               <Button variant="ghost" onClick={() => void sendCode()} disabled={busy}>
-                Resend
+                {t("Resend")}
               </Button>
             </div>
           </>
@@ -114,7 +116,7 @@ function VerifyEmailCard() {
               </p>
             )}
             <Button onClick={() => void sendCode()} loading={busy}>
-              Send verification code
+              {t("Send verification code")}
             </Button>
           </>
         )}
@@ -124,6 +126,7 @@ function VerifyEmailCard() {
 }
 
 function ChangePasswordCard() {
+  const t = useT();
   const [form, setForm] = useState({ currentPassword: "", newPassword: "" });
   const [errors, setErrors] = useState<ErrorDetails>({});
   const [busy, setBusy] = useState(false);
@@ -135,7 +138,7 @@ function ChangePasswordCard() {
     try {
       await authApi.changePassword(form);
       setForm({ currentPassword: "", newPassword: "" });
-      toast.success("Password updated. Other devices have been signed out.");
+      toast.success(t("Password updated. Other devices have been signed out."));
     } catch (err) {
       setErrors(details(err));
     } finally {
@@ -146,12 +149,12 @@ function ChangePasswordCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-[16px]">Change password</CardTitle>
-        <CardDescription>Updating your password signs out every other device.</CardDescription>
+        <CardTitle className="text-[16px]">{t("Change password")}</CardTitle>
+        <CardDescription>{t("Updating your password signs out every other device.")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <Field label="Current password" error={errors.currentPassword}>
+          <Field label={t("Current password")} error={errors.currentPassword}>
             {({ id, invalid, ...aria }) => (
               <Input
                 id={id}
@@ -165,7 +168,7 @@ function ChangePasswordCard() {
             )}
           </Field>
 
-          <Field label="New password" error={errors.newPassword} hint="At least 8 characters.">
+          <Field label={t("New password")} error={errors.newPassword} hint={t("At least 8 characters.")}>
             {({ id, invalid, ...aria }) => (
               <Input
                 id={id}
@@ -186,7 +189,7 @@ function ChangePasswordCard() {
           )}
 
           <Button type="submit" loading={busy} disabled={!form.currentPassword || !form.newPassword}>
-            Update password
+            {t("Update password")}
           </Button>
         </form>
       </CardContent>
@@ -195,6 +198,7 @@ function ChangePasswordCard() {
 }
 
 function DeleteAccountCard() {
+  const t = useT();
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -232,7 +236,7 @@ function DeleteAccountCard() {
       await authApi.confirmAccountDeletion({ password, code });
       // The session is already dead server-side — clear local state and leave.
       await logout().catch(() => undefined);
-      toast.success("Your account has been deleted.");
+      toast.success(t("Your account has been deleted."));
       void navigate("/register", { replace: true });
     } catch (err) {
       setErrors(details(err));
@@ -246,10 +250,9 @@ function DeleteAccountCard() {
     <>
       <Card className="border-debit/30">
         <CardHeader>
-          <CardTitle className="text-[16px]">Delete account</CardTitle>
+          <CardTitle className="text-[16px]">{t("Delete account")}</CardTitle>
           <CardDescription>
-            This removes your account and all its data permanently. Move any balance out first —
-            it can't be recovered afterwards.
+            {t("This removes your account and all its data permanently. Move any balance out first, it can't be recovered afterwards.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -261,7 +264,7 @@ function DeleteAccountCard() {
             }}
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
-            Delete my account
+            {t("Delete my account")}
           </Button>
         </CardContent>
       </Card>
@@ -275,17 +278,17 @@ function DeleteAccountCard() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete your account</DialogTitle>
+            <DialogTitle>{t("Delete your account")}</DialogTitle>
             <DialogDescription>
               {stage === "confirm"
-                ? "Enter your password to continue. We'll email a code to confirm."
-                : "Enter the code we emailed you. This is the last step."}
+                ? t("Enter your password to continue. We'll email a code to confirm.")
+                : t("Enter the code we emailed you. This is the last step.")}
             </DialogDescription>
           </DialogHeader>
 
           {stage === "confirm" ? (
             <div className="space-y-4">
-              <Field label="Password" error={errors.password}>
+              <Field label={t("Password")} error={errors.password}>
                 {({ id, invalid, ...aria }) => (
                   <Input
                     id={id}
@@ -308,7 +311,7 @@ function DeleteAccountCard() {
 
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button variant="secondary" onClick={() => setOpen(false)}>
-                  Keep my account
+                  {t("Keep my account")}
                 </Button>
                 <Button
                   variant="danger"
@@ -316,7 +319,7 @@ function DeleteAccountCard() {
                   loading={busy}
                   disabled={!password}
                 >
-                  Continue
+                  {t("Continue")}
                 </Button>
               </div>
             </div>
@@ -334,7 +337,7 @@ function DeleteAccountCard() {
 
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button variant="secondary" onClick={() => setOpen(false)}>
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button
                   variant="danger"
@@ -342,7 +345,7 @@ function DeleteAccountCard() {
                   loading={busy}
                   disabled={code.length !== 6}
                 >
-                  Delete permanently
+                  {t("Delete permanently")}
                 </Button>
               </div>
             </div>
@@ -354,13 +357,14 @@ function DeleteAccountCard() {
 }
 
 export default function Settings() {
+  const t = useT();
   const { user, wallet } = useAuth();
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink">
-          Settings
+          {t("Settings")}
         </h1>
         <p className="mt-1 text-[13.5px] text-ink-soft">
           Signed in as {user?.username} · {user?.email}
@@ -373,7 +377,7 @@ export default function Settings() {
       {wallet && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-[16px]">Your wallet</CardTitle>
+            <CardTitle className="text-[16px]">{t("Your wallet")}</CardTitle>
             <CardDescription>
               Held on {wallet.network}. It belongs to your account, not to this browser — sign in
               anywhere and it follows you.

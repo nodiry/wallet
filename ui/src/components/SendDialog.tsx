@@ -1,3 +1,4 @@
+import { tr, useT } from "@/i18n";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
@@ -28,10 +29,11 @@ function toDetails(err: unknown): ErrorDetails {
   if (err instanceof ApiError) {
     return Object.keys(err.details).length ? err.details : { _: err.message };
   }
-  return { _: err instanceof Error ? err.message : "Something went wrong" };
+  return { _: err instanceof Error ? err.message : tr("Something went wrong") };
 }
 
 export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogProps) {
+  const t = useT();
   const [step, setStep] = useState<Step>("details");
   const [form, setForm] = useState({ to: "", amount: "" });
   const [code, setCode] = useState("");
@@ -65,9 +67,9 @@ export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogPr
     onSent?.(result);
     onOpenChange(false);
     if (result.status === "completed") {
-      toast.success(`Sent $${formatUsd(result.amount)} to ${shortAddress(result.to)}`);
+      toast.success(t("Sent ${amount} to {to}", { amount: formatUsd(result.amount), to: shortAddress(result.to) }));
     } else {
-      toast.success("Transfer submitted. It'll confirm in a few seconds.");
+      toast.success(t("Transfer submitted. It'll confirm in a few seconds."));
     }
   }
 
@@ -99,7 +101,7 @@ export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogPr
       const res = await walletApi.confirmSend({ transferId: transfer.id, code: value });
       finish(res.transfer);
     } catch (err) {
-      setErrors({ code: err instanceof Error ? err.message : "Something went wrong" });
+      setErrors({ code: err instanceof Error ? err.message : t("Something went wrong") });
       setCode("");
     } finally {
       setSubmitting(false);
@@ -116,14 +118,14 @@ export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogPr
         {step === "details" ? (
           <>
             <DialogHeader>
-              <DialogTitle>Send USDC</DialogTitle>
+              <DialogTitle>{t("Send USDC")}</DialogTitle>
               <DialogDescription>
                 You have ${formatUsd(available)} available. Fees are covered.
               </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={handleDetails} className="space-y-4" noValidate>
-              <Field label="Recipient address" error={errors.to}>
+              <Field label={t("Recipient address")} error={errors.to}>
                 {({ id, invalid, ...aria }) => (
                   <Input
                     id={id}
@@ -139,7 +141,7 @@ export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogPr
                 )}
               </Field>
 
-              <Field label="Amount" error={errors.amount}>
+              <Field label={t("Amount")} error={errors.amount}>
                 {({ id, invalid, ...aria }) => (
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[15px] text-ink-faint">
@@ -160,7 +162,7 @@ export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogPr
                       onClick={() => update("amount", String(available))}
                       className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-[12px] font-medium text-indigo transition-colors hover:bg-indigo-wash"
                     >
-                      Max
+                      {t("Max")}
                     </button>
                   </div>
                 )}
@@ -188,36 +190,35 @@ export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogPr
                 loading={submitting}
                 disabled={!form.to || !form.amount || overBalance}
               >
-                {submitting ? "Checking" : "Continue"}
+                {submitting ? t("Checking") : t("Continue")}
               </Button>
             </form>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Confirm this transfer</DialogTitle>
+              <DialogTitle>{t("Confirm this transfer")}</DialogTitle>
               <DialogDescription>
-                We emailed a 6-digit code. Entering it signs the transfer — that's what
-                keeps your wallet usable from any device.
+                {t("We emailed a 6-digit code. Entering it signs the transfer, that's what keeps your wallet usable from any device.")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="mb-5 rounded-[10px] border border-line bg-paper px-4 py-3">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[13px] text-ink-soft">Sending</span>
+                <span className="text-[13px] text-ink-soft">{t("Sending")}</span>
                 <span className="tnum font-display text-[19px] font-semibold text-ink">
                   ${formatUsd(transfer?.amount)}
                 </span>
               </div>
               <div className="mt-1.5 flex items-baseline justify-between gap-3">
-                <span className="text-[13px] text-ink-soft">To</span>
+                <span className="text-[13px] text-ink-soft">{t("To")}</span>
                 <span className="truncate font-mono text-[12.5px] text-ink">
                   {shortAddress(transfer?.to, 10, 8)}
                 </span>
               </div>
               <div className="mt-1.5 flex items-baseline justify-between gap-3">
-                <span className="text-[13px] text-ink-soft">Network fee</span>
-                <span className="text-[13px] font-medium text-credit">Covered</span>
+                <span className="text-[13px] text-ink-soft">{t("Network fee")}</span>
+                <span className="text-[13px] font-medium text-credit">{t("Covered")}</span>
               </div>
             </div>
 
@@ -245,7 +246,7 @@ export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogPr
                 disabled={code.length !== 6}
                 onClick={() => handleCode()}
               >
-                {submitting ? "Sending" : "Confirm and send"}
+                {submitting ? t("Sending") : t("Confirm and send")}
               </Button>
 
               <button
@@ -258,13 +259,13 @@ export function SendDialog({ open, onOpenChange, balance, onSent }: SendDialogPr
                 className="flex w-full items-center justify-center gap-1.5 text-[13px] text-ink-soft transition-colors hover:text-indigo"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Change the details
+                {t("Change the details")}
               </button>
             </div>
 
             <p className="mt-5 flex items-start gap-2 text-[12px] leading-relaxed text-ink-faint">
               <ShieldCheck className="mt-[1px] h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              The code only works for this exact amount and recipient.
+              {t("The code only works for this exact amount and recipient.")}
             </p>
           </>
         )}

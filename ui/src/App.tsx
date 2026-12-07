@@ -8,7 +8,7 @@ import {
 } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { Brand } from "@/components/Brand";
+import { LangProvider } from "@/i18n";
 
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
@@ -25,7 +25,7 @@ function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-paper">
       <div className="animate-[fade-in_400ms_ease-out]">
-        <Brand size="lg" />
+        <img src="/favicon.png" alt="" className="h-14 w-14" />
       </div>
     </div>
   );
@@ -64,6 +64,7 @@ function RedirectIfAuthed() {
 export default function App() {
   return (
     <ErrorBoundary>
+      <LangProvider>
       <BrowserRouter>
         <AuthProvider>
           <Routes>
@@ -105,6 +106,7 @@ export default function App() {
           />
         </AuthProvider>
       </BrowserRouter>
+      </LangProvider>
     </ErrorBoundary>
   );
 }

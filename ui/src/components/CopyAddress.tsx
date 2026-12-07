@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +16,7 @@ export interface CopyAddressProps {
  * its own — the toast is the fallback for screen readers and failures.
  */
 export function CopyAddress({ address, className, full = false }: CopyAddressProps) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function CopyAddress({ address, className, full = false }: CopyAddressPro
       setCopied(true);
     } catch {
       // Clipboard is blocked on insecure origins and some in-app browsers.
-      toast.error("Couldn't copy. Select the address and copy it manually.");
+      toast.error(t("Couldn't copy. Select the address and copy it manually."));
     }
   }
 
@@ -42,7 +44,7 @@ export function CopyAddress({ address, className, full = false }: CopyAddressPro
     <button
       type="button"
       onClick={copy}
-      aria-label={copied ? "Address copied" : `Copy address ${address}`}
+      aria-label={copied ? t("Address copied") : t("Copy address {address}", { address })}
       className={cn(
         "group inline-flex items-center gap-2 rounded-[8px] px-1.5 py-1 -mx-1.5 font-mono text-[13px] text-ink-soft transition-colors hover:bg-indigo-wash hover:text-ink",
         className,
@@ -60,7 +62,7 @@ export function CopyAddress({ address, className, full = false }: CopyAddressPro
         />
       )}
       <span aria-live="polite" className="sr-only">
-        {copied ? "Copied to clipboard" : ""}
+        {copied ? t("Copied to clipboard") : ""}
       </span>
     </button>
   );

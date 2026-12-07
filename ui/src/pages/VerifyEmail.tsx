@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ const RESEND_COOLDOWN_SECONDS = 30;
  * mail goes to an address that hasn't been proven.
  */
 export default function VerifyEmail() {
+  const t = useT();
   const { user, refresh } = useAuth();
   const navigate = useNavigate();
 
@@ -47,10 +49,10 @@ export default function VerifyEmail() {
     try {
       await authApi.confirmEmailVerification(submitted);
       await refresh();
-      toast.success("Email confirmed. Your wallet is ready.");
+      toast.success(t("Email confirmed. Your wallet is ready."));
       void navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("Something went wrong"));
       setCode("");
     } finally {
       setBusy(false);
@@ -63,9 +65,9 @@ export default function VerifyEmail() {
     try {
       await authApi.requestEmailVerification();
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      toast.success("New code sent.");
+      toast.success(t("New code sent."));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("Something went wrong"));
     } finally {
       setBusy(false);
     }
@@ -73,8 +75,8 @@ export default function VerifyEmail() {
 
   return (
     <AuthShell
-      title="Confirm your email"
-      subtitle={`We sent a 6-digit code to ${user.email}. Entering it finishes setting up your wallet.`}
+      title={t("Confirm your email")}
+      subtitle={t("We sent a 6-digit code to {email}. Entering it finishes setting up your wallet.", { email: user.email })}
     >
       <div className="space-y-5">
         <div className="flex justify-center">
@@ -106,7 +108,7 @@ export default function VerifyEmail() {
           disabled={code.length !== 6}
           onClick={() => void confirm()}
         >
-          {busy ? "Confirming" : "Confirm email"}
+          {busy ? t("Confirming") : t("Confirm email")}
         </Button>
 
         <button
@@ -115,7 +117,7 @@ export default function VerifyEmail() {
           disabled={busy || cooldown > 0}
           className="w-full text-center text-[13px] text-ink-soft transition-colors hover:text-indigo disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:text-ink-soft"
         >
-          {cooldown > 0 ? `Send a new code in ${cooldown}s` : "Send a new code"}
+          {cooldown > 0 ? t("Send a new code in {s}s", { s: cooldown }) : t("Send a new code")}
         </button>
       </div>
     </AuthShell>

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -12,12 +13,14 @@ import { formatUsd, cn } from "@/lib/utils";
 import type { Capabilities, Transaction, WalletDetail } from "@/types/api";
 
 function BalanceSkeleton() {
+  const t = useT();
   return (
-    <div className="h-[52px] w-44 animate-pulse rounded-lg bg-line" aria-label="Loading balance" />
+    <div className="h-[52px] w-44 animate-pulse rounded-lg bg-line" aria-label={t("Loading balance")} />
   );
 }
 
 export default function Dashboard() {
+  const t = useT();
   const [wallet, setWallet] = useState<WalletDetail | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [caps, setCaps] = useState<Capabilities | null>(null);
@@ -38,7 +41,7 @@ export default function Dashboard() {
       setTransactions(txData.transactions);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("Something went wrong"));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -63,7 +66,7 @@ export default function Dashboard() {
       const { url } = kind === "buy" ? await walletApi.onramp() : await walletApi.offramp();
       window.open(url, "_blank", "noopener,noreferrer");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      toast.error(err instanceof Error ? err.message : t("Something went wrong"));
     } finally {
       setRampLoading(null);
     }
@@ -76,11 +79,11 @@ export default function Dashboard() {
       {/* The ledger head: balance, the rule, then the address written beneath it. */}
       <section>
         <div className="flex items-start justify-between gap-4">
-          <span className="eyebrow">Balance</span>
+          <span className="eyebrow">{t("Balance")}</span>
           <button
             onClick={() => void load({ quiet: true })}
             className="rounded-md p-1 text-ink-faint transition-colors hover:text-indigo"
-            aria-label="Refresh balance"
+            aria-label={t("Refresh balance")}
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
           </button>
@@ -95,7 +98,7 @@ export default function Dashboard() {
                 <span className="text-ink-faint">$</span>
                 {formatUsd(balance)}
               </span>
-              <span className="text-[13px] font-medium text-ink-faint">USDC</span>
+              <span className="text-[13px] font-medium text-ink-faint">{t("USDC")}</span>
             </>
           )}
         </div>
@@ -106,7 +109,7 @@ export default function Dashboard() {
           <CopyAddress address={wallet?.address} />
           <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-faint">
             <Fuel className="h-3.5 w-3.5" aria-hidden="true" />
-            Fees covered
+            {t("Fees covered")}
           </span>
         </div>
 
@@ -124,7 +127,7 @@ export default function Dashboard() {
       <section className="grid grid-cols-3 gap-2.5">
         <Button size="lg" onClick={() => setSendOpen(true)} disabled={!wallet}>
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          Send
+          {t("Send")}
         </Button>
         <Button
           size="lg"
@@ -132,10 +135,10 @@ export default function Dashboard() {
           onClick={() => void openRamp("buy")}
           loading={rampLoading === "buy"}
           disabled={!wallet || (caps !== null && !caps.onramp)}
-          title={caps && !caps.onramp ? "MoonPay isn't configured yet" : undefined}
+          title={caps && !caps.onramp ? t("MoonPay isn't configured yet") : undefined}
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          Buy
+          {t("Buy")}
         </Button>
         <Button
           size="lg"
@@ -143,23 +146,23 @@ export default function Dashboard() {
           onClick={() => void openRamp("sell")}
           loading={rampLoading === "sell"}
           disabled={!wallet || (caps !== null && !caps.offramp)}
-          title={caps && !caps.offramp ? "MoonPay isn't configured yet" : undefined}
+          title={caps && !caps.offramp ? t("MoonPay isn't configured yet") : undefined}
         >
           <Banknote className="h-4 w-4" aria-hidden="true" />
-          Cash out
+          {t("Cash out")}
         </Button>
       </section>
 
       {/* The rules continue downward — balance and history are one ledger. */}
       <section>
         <div className="flex items-baseline justify-between">
-          <span className="eyebrow">Activity</span>
+          <span className="eyebrow">{t("Activity")}</span>
           {transactions.length > 0 && (
             <Link
               to="/activity"
               className="text-[13px] font-medium text-indigo transition-opacity hover:opacity-70"
             >
-              See all
+              {t("See all")}
             </Link>
           )}
         </div>
@@ -174,9 +177,9 @@ export default function Dashboard() {
           </div>
         ) : transactions.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-[14.5px] font-medium text-ink">No activity yet</p>
+            <p className="text-[14.5px] font-medium text-ink">{t("No activity yet")}</p>
             <p className="mx-auto mt-1 max-w-[34ch] text-[13.5px] leading-relaxed text-ink-soft">
-              Add USDC to your wallet, or share your address to receive your first payment.
+              {t("Add USDC to your wallet, or share your address to receive your first payment.")}
             </p>
           </div>
         ) : (

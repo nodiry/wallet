@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
@@ -9,13 +10,14 @@ import { ApiError, type ErrorDetails } from "@/lib/api";
 
 const PERKS = [
   "A dollar account created the moment you sign up",
-  "Network fees covered — you never need ETH",
+  "Network fees covered, you never need ETH",
   "Sign in from any device with your email",
 ];
 
 type FormKey = "username" | "email" | "password";
 
 export default function Register() {
+  const t = useT();
   const { register } = useAuth();
   const navigate = useNavigate();
 
@@ -45,7 +47,7 @@ export default function Register() {
         setErrors(err.details);
       else
         setErrors({
-          _: err instanceof Error ? err.message : "Something went wrong",
+          _: err instanceof Error ? err.message : t("Something went wrong"),
         });
     } finally {
       setSubmitting(false);
@@ -54,19 +56,19 @@ export default function Register() {
 
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="Takes about twenty seconds. No wallet app, no seed phrase."
+      title={t("Create your account")}
+      subtitle={t("Takes about twenty seconds. No wallet app, no seed phrase.")}
       footer={
         <>
-          Already have an account?{" "}
+          {t("Already have an account?")}{" "}
           <Link to="/login" className="font-medium text-indigo hover:underline">
-            Sign in
+            {t("Sign in")}
           </Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <Field label="Username" error={errors.username}>
+        <Field label={t("Username")} error={errors.username}>
           {({ id, invalid, ...aria }) => (
             <Input
               id={id}
@@ -81,7 +83,7 @@ export default function Register() {
           )}
         </Field>
 
-        <Field label="Email" error={errors.email}>
+        <Field label={t("Email")} error={errors.email}>
           {({ id, invalid, ...aria }) => (
             <Input
               id={id}
@@ -97,9 +99,9 @@ export default function Register() {
         </Field>
 
         <Field
-          label="Password"
+          label={t("Password")}
           error={errors.password}
-          hint="At least 8 characters."
+          hint={t("At least 8 characters.")}
         >
           {({ id, invalid, ...aria }) => (
             <Input
@@ -125,14 +127,14 @@ export default function Register() {
         )}
 
         <Button type="submit" size="lg" className="w-full" loading={submitting}>
-          {submitting ? "Creating your wallet" : "Create account"}
+          {submitting ? t("Creating your wallet") : t("Create account")}
         </Button>
       </form>
 
       <ul className="mt-6 space-y-2 border-t border-line pt-5">
         {PERKS.map((perk) => (
           <li
-            key={perk}
+            key={t(perk)}
             className="flex items-start gap-2.5 text-[13px] text-ink-soft"
           >
             <Check

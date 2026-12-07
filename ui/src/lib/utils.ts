@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { tr } from "@/i18n";
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
@@ -25,13 +26,13 @@ export function formatUsd(amount: string | number | null | undefined): string {
 export function formatRelativeTime(timestamp: number): string {
   const diff = Date.now() - Number(timestamp);
   const mins = Math.round(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return tr("just now");
+  if (mins < 60) return tr("{n}m ago", { n: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return tr("{n}h ago", { n: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return new Date(Number(timestamp)).toLocaleDateString("en-US", {
+  if (days < 30) return tr("{n}d ago", { n: days });
+  return new Date(Number(timestamp)).toLocaleDateString(document.documentElement.lang, {
     month: "short",
     day: "numeric",
     year: "numeric",
