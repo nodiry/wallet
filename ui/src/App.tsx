@@ -10,8 +10,7 @@ import { Toaster } from "sonner";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { LangProvider } from "@/i18n";
 
-import Login from "@/pages/Login";
-import Register from "@/pages/Register";
+import Landing from "@/pages/Landing";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import Dashboard from "@/pages/Dashboard";
@@ -37,7 +36,8 @@ function RequireAuth() {
 
   if (loading) return <Splash />;
   // Remember where they were headed so sign-in can return them there.
-  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!user)
+    return location.pathname === "/" ? <Landing /> : <Navigate to="/login" state={{ from: location }} replace />;
   return <Outlet />;
 }
 
@@ -69,8 +69,8 @@ export default function App() {
         <AuthProvider>
           <Routes>
             <Route element={<RedirectIfAuthed />}>
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
+              <Route path="/login" element={<Landing auth="signin" />} />
+              <Route path="/register" element={<Landing auth="signup" />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
             </Route>

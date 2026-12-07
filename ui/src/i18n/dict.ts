@@ -279,4 +279,11 @@ export const DICT: Record<string, Entry> = {
   "Reload the page": { ko: "페이지 새로고침", ru: "Перезагрузить страницу", uz: "Sahifani yangilash" },
   "Back to wallet": { ko: "지갑으로 돌아가기", ru: "Вернуться в кошелёк", uz: "Hamyonga qaytish" },
   "Something went wrong": { ko: "문제가 발생했습니다", ru: "Что-то пошло не так", uz: "Nimadir xato ketdi" },
+  "Get started": { ko: "시작하기", ru: "Начать", uz: "Boshlash" },
+  "I have an account": { ko: "계정이 있어요", ru: "У меня есть аккаунт", uz: "Hisobim bor" },
+  "Base Sepolia testnet": { ko: "Base Sepolia 테스트넷", ru: "Тестовая сеть Base Sepolia", uz: "Base Sepolia test tarmog'i" },
+  "Recent activity": { ko: "최근 활동", ru: "Последние операции", uz: "So'nggi amallar" },
+  "Received from {name}": { ko: "{name}님에게서 받음", ru: "Получено от {name}", uz: "{name} dan olindi" },
+  "Sent to {name}": { ko: "{name}님에게 보냄", ru: "Отправлено {name}", uz: "{name} ga yuborildi" },
+  "Network fee: covered": { ko: "네트워크 수수료: 지원됨", ru: "Комиссия сети: оплачена за вас", uz: "Tarmoq to'lovi: qoplangan" },
 };

@@ -1,13 +1,12 @@
 import { useT } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import AuthShell from "@/components/AuthShell";
 import { Button } from "@/components/ui/button";
 import { Input, Field } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError, type ErrorDetails } from "@/lib/api";
 
-export default function Login() {
+export function LoginForm({ onSwitch }: { onSwitch: () => void }) {
   const t = useT();
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -43,19 +42,7 @@ export default function Login() {
   }
 
   return (
-    <AuthShell
-      intro
-      title={t("Sign in")}
-      subtitle={t("Your wallet follows your account, any device, any browser.")}
-      footer={
-        <>
-          {t("New here?")}{" "}
-          <Link to="/register" className="font-medium text-indigo hover:underline">
-            {t("Create an account")}
-          </Link>
-        </>
-      }
-    >
+    <>
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <Field label={t("Email or username")} error={errors.identifier}>
           {({ id, invalid, ...aria }) => (
@@ -106,6 +93,12 @@ export default function Login() {
           </Link>
         </div>
       </form>
-    </AuthShell>
+      <p className="mt-5 text-center text-[13.5px] text-ink-soft">
+        {t("New here?")}{" "}
+        <button type="button" onClick={onSwitch} className="font-medium text-indigo hover:underline">
+          {t("Create an account")}
+        </button>
+      </p>
+    </>
   );
 }

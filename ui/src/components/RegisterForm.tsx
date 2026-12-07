@@ -1,22 +1,14 @@
 import { useT } from "@/i18n";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Check } from "lucide-react";
-import AuthShell from "@/components/AuthShell";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input, Field } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError, type ErrorDetails } from "@/lib/api";
 
-const PERKS = [
-  "A dollar account created the moment you sign up",
-  "Network fees covered, you never need ETH",
-  "Sign in from any device with your email",
-];
-
 type FormKey = "username" | "email" | "password";
 
-export default function Register() {
+export function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
   const t = useT();
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -55,18 +47,7 @@ export default function Register() {
   }
 
   return (
-    <AuthShell
-      title={t("Create your account")}
-      subtitle={t("Takes about twenty seconds. No wallet app, no seed phrase.")}
-      footer={
-        <>
-          {t("Already have an account?")}{" "}
-          <Link to="/login" className="font-medium text-indigo hover:underline">
-            {t("Sign in")}
-          </Link>
-        </>
-      }
-    >
+    <>
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <Field label={t("Username")} error={errors.username}>
           {({ id, invalid, ...aria }) => (
@@ -131,20 +112,12 @@ export default function Register() {
         </Button>
       </form>
 
-      <ul className="mt-6 space-y-2 border-t border-line pt-5">
-        {PERKS.map((perk) => (
-          <li
-            key={t(perk)}
-            className="flex items-start gap-2.5 text-[13px] text-ink-soft"
-          >
-            <Check
-              className="mt-0.75 h-3.5 w-3.5 shrink-0 text-credit"
-              aria-hidden="true"
-            />
-            {perk}
-          </li>
-        ))}
-      </ul>
-    </AuthShell>
+      <p className="mt-5 text-center text-[13.5px] text-ink-soft">
+        {t("Already have an account?")}{" "}
+        <button type="button" onClick={onSwitch} className="font-medium text-indigo hover:underline">
+          {t("Sign in")}
+        </button>
+      </p>
+    </>
   );
 }
