@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { authApi } from "@/lib/api";
+import { ApiError, authApi } from "@/lib/api";
+import { pageFor, showStatus } from "@/lib/status";
 import type { User, WalletSummary } from "@/types/api";
 
 interface AuthContextValue {
@@ -41,6 +42,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return data.user;
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") return null;
+      // Only the first load passes a signal. Later a full page could hide what happened to a payment.
+      const code = signal && err instanceof ApiError ? pageFor(err.status) : null;
+      if (code === 429 || code === 500) showStatus(code);
       setUser(null);
       setWallet(null);
       return null;

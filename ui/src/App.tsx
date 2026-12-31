@@ -19,6 +19,7 @@ import Settings from "@/pages/Settings";
 import VerifyEmail from "@/pages/VerifyEmail";
 import AppLayout from "@/components/AppLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { StatusPage } from "@/components/StatusPage";
 import { LOGO } from "@/brand";
 
 function Splash() {
@@ -89,7 +90,7 @@ export default function App() {
               </Route>
             </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<StatusPage code={404} />} />
           </Routes>
 
           <Toaster
