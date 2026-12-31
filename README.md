@@ -145,7 +145,7 @@ CORS failure. A refused origin is logged with the fix:
 
 ### Rate limiting
 
-nginx owns it, and nothing else does. `api/deploy/wa.glasscube.uz.conf` holds
+nginx owns it, and nothing else does. `api/deploy/nginx.conf` holds
 the zones. The app has no limiter of its own — two independent limits on the
 same traffic just means two places to look when a legitimate request 429s. The
 trade-off: the API is unthrottled if you expose port 9550 without the proxy.
@@ -291,18 +291,38 @@ One honest caveat: the CDP account itself can't be destroyed through their API,
 so the on-chain address continues to exist. Everything connecting it to a person
 is gone from our side.
 
+## Make it yours
+
+1. Clone it and copy `ui/.env.example` to `ui/.env`. On Vercel, add the same names in the project settings.
+2. Fill in the values. They are read at build time, so rebuild after a change:
+
+| Variable | What it changes |
+|---|---|
+| `VITE_API_URL` | Address of your API |
+| `VITE_APP_NAME` | Product name, in the header and the page title |
+| `VITE_COMPANY_NAME` | Name before the product name and in the footer. Empty hides the footer |
+| `VITE_COMPANY_URL` | Link to your main site. Empty hides it |
+| `VITE_REPO_URL` | GitHub link in the header. Empty hides it |
+| `VITE_LOGO_URL` | Logo and tab icon. Empty uses `ui/public/logo.svg` |
+| `VITE_SITE_URL` | Public address of the UI, for search engines and link previews |
+| `VITE_ANALYTICS_URL` | Address of an analytics script. Empty loads nothing |
+
+In `api/.env`, `APP_NAME` is the name in the emails and `EMAIL_FROM` is the sender.
+
+`cd ui && bun run check:brand` builds the app as "Acme" and fails if the original brand is still in it.
+
 ## Deploying
 
 ```bash
 bun run build          # -> web/dist
 ```
 
-- `deploy/nginx/wa.glasscube.uz.conf` — API proxy plus the rate-limit zones
-- `deploy/nginx/wallet.glasscube.uz.conf` — static SPA with correct cache headers
+- `deploy/nginx/api.example.com.conf` — API proxy plus the rate-limit zones
+- `deploy/nginx/wallet.example.com.conf` — static SPA with correct cache headers
 - `deploy/hamyon-api.service` — systemd unit
 
-In production set `COOKIE_DOMAIN=.glasscube.uz` so the cookie issued by the API
-is sent to the app on the sibling subdomain, and `WEB_ORIGIN=https://wallet.glasscube.uz`
+In production set `COOKIE_DOMAIN=.example.com` so the cookie issued by the API
+is sent to the app on the sibling subdomain, and `WEB_ORIGIN=https://wallet.example.com`
 so CORS reflects it. Both are required — the session silently won't stick if
 either is missing.
 
@@ -357,3 +377,7 @@ of currencies and will not deliver real USDC to a Base Sepolia address — the
 buy and cash-out buttons open a correctly signed, correctly parameterised
 widget, which is the integration point; completing a sandbox purchase end to end
 needs MoonPay to enable testnet assets on your account.
+
+## License
+
+MIT

@@ -53,9 +53,12 @@ const schema = z.object({
     .regex(/^0x[0-9a-fA-F]{40}$/)
     .default("0x036CbD53842c5426634e7929541eC2318f3dCF7e"),
 
+  // Product name in the emails
+  APP_NAME: z.string().default("Wallet"),
+
   // Email
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("Hamyon <onboarding@resend.dev>"),
+  EMAIL_FROM: z.string().default("Wallet <onboarding@resend.dev>"),
 
   // Explorer
   BASESCAN_API_KEY: z.string().optional(),

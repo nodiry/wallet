@@ -58,7 +58,7 @@ export function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
               onChange={(e) => update("username", e.target.value)}
               autoComplete="username"
               autoFocus
-              placeholder="nodir"
+              placeholder="alex"
               {...aria}
             />
           )}

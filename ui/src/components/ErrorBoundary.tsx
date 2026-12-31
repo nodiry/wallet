@@ -1,6 +1,7 @@
 import { tr } from "@/i18n";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { LOGO } from "@/brand";
 
 interface Props {
   children: ReactNode;
@@ -36,7 +37,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-paper px-6 text-center">
-        <img src="/favicon.png" alt="" className="h-14 w-14" />
+        <img src={LOGO} alt="" className="h-14 w-14" />
 
         <div className="max-w-[42ch] space-y-2">
           <h1 className="font-display text-[22px] font-semibold text-ink">

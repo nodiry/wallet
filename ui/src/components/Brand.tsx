@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useLang } from "@/i18n";
 import { COOKED } from "@/i18n/kitchen";
 import { LangMenu } from "@/components/LangMenu";
+import { APP, COMPANY, COMPANY_URL, LOGO, REPO } from "@/brand";
 
 const Github = () => (
   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -9,7 +10,6 @@ const Github = () => (
   </svg>
 );
 
-const REPO = "https://github.com/nodiry/wallet";
 const link =
   "flex items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[13.5px] font-medium text-ink-soft transition-colors hover:bg-indigo-wash/60 hover:text-ink";
 
@@ -19,21 +19,31 @@ export function TopBar({ children }: { children?: ReactNode }) {
     <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-2xl items-center justify-between gap-2 px-4 sm:px-6">
         <a href="/" className="flex min-w-0 items-center gap-2">
-          <img src="/favicon.png" alt="" className="h-7 w-7 shrink-0" />
+          <img src={LOGO} alt="" className="h-7 w-7 shrink-0" />
           <span className="truncate text-[15px] font-semibold tracking-tight text-ink">
-            glasscube <span className="font-medium text-ink-soft">Wallet</span>
+            {COMPANY ? (
+              <>
+                {COMPANY} <span className="font-medium text-ink-soft">{APP}</span>
+              </>
+            ) : (
+              APP
+            )}
           </span>
         </a>
         <div className="flex shrink-0 items-center">
           {children}
           <LangMenu lang={lang} setLang={setLang} />
-          <a href={REPO} target="_blank" rel="noreferrer" className={link}>
-            <Github />
-            <span className="hidden sm:inline">GitHub</span>
-          </a>
-          <a href="https://glasscube.uz" className={link}>
-            glasscube.uz
-          </a>
+          {REPO && (
+            <a href={REPO} target="_blank" rel="noreferrer" className={link}>
+              <Github />
+              <span className="hidden sm:inline">GitHub</span>
+            </a>
+          )}
+          {COMPANY_URL && (
+            <a href={COMPANY_URL} className={link}>
+              {new URL(COMPANY_URL).host}
+            </a>
+          )}
         </div>
       </div>
     </header>
@@ -43,15 +53,17 @@ export function TopBar({ children }: { children?: ReactNode }) {
 export function Cooked() {
   const { lang } = useLang();
   const [before, after] = COOKED[lang];
+  if (!COMPANY) return null;
   return (
     <p className="text-center text-[12px] text-ink-faint">
       {before}
-      <a
-        href="https://glasscube.uz"
-        className="text-ink-soft underline underline-offset-4 hover:text-ink"
-      >
-        glasscube
-      </a>
+      {COMPANY_URL ? (
+        <a href={COMPANY_URL} className="text-ink-soft underline underline-offset-4 hover:text-ink">
+          {COMPANY}
+        </a>
+      ) : (
+        COMPANY
+      )}
       {after}
     </p>
   );

@@ -19,12 +19,13 @@ import Settings from "@/pages/Settings";
 import VerifyEmail from "@/pages/VerifyEmail";
 import AppLayout from "@/components/AppLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { LOGO } from "@/brand";
 
 function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-paper">
       <div className="animate-[fade-in_400ms_ease-out]">
-        <img src="/favicon.png" alt="" className="h-14 w-14" />
+        <img src={LOGO} alt="" className="h-14 w-14" />
       </div>
     </div>
   );

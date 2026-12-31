@@ -94,7 +94,7 @@ function toApiError(error: ResendError): ApiError {
   );
 }
 
-const BRAND = "Hamyon";
+const BRAND = env.APP_NAME;
 
 function layout({ heading, body, footer }: { heading: string; body: string; footer?: string }): string {
   return `<!doctype html>
@@ -219,8 +219,8 @@ export function sendDeleteAccountEmail({ to, username, code }: { to: string; use
 export function sendWelcomeEmail({ to, username, address }: { to: string; username: string; address: string }) {
   return send({
     to,
-    subject: `Your ${BRAND} wallet is ready`,
-    text: `Hi ${username}, your ${BRAND} wallet is ready. Your address: ${address}`,
+    subject: `Your ${BRAND} account is ready`,
+    text: `Hi ${username}, your ${BRAND} account is ready. Your address: ${address}`,
     html: layout({
       heading: "Your wallet is ready",
       body: `<p style="margin:0;">Hi ${username}, your USDC wallet on Base has been created. Here's your address — anyone can send USDC to it.</p>
